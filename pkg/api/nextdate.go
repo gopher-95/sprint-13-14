@@ -34,7 +34,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	//преобразовали dstart в тип time.Time
 	date, err := time.Parse(TimeFormat, dstart)
 	if err != nil {
-		return "", errors.New("не удалось преобразовать строку в времяы")
+		return "", errors.New("не удалось преобразовать строку в время")
 	}
 
 	//если в правиле повторения стоит буква d - следовательно прибавляем дни

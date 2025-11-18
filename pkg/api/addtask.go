@@ -11,66 +11,44 @@ import (
 	"github.com/gopher-95/sprint-13-14/pkg/db"
 )
 
+// POST запрос, который отправляет задачу
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprint(w, `{"error":"не удалось прочитать тело запроса"}`)
+		jsonErrorResponse(w, "не удалось прочитать тело запроса", http.StatusBadRequest)
 		return
 	}
 
 	defer r.Body.Close()
 
 	if err = json.Unmarshal(body, &task); err != nil {
-		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprint(w, `{"error":"Ошибка десериализации json"}`)
+		jsonErrorResponse(w, "Ошибка десериализации json", http.StatusBadGateway)
 		return
 	}
 
 	//проверка на непустое поле title
 	if task.Title == "" {
-		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprint(w, `{"error":"Не указан заголовок задачи"}`)
+		jsonErrorResponse(w, "Не указан заголовок задачи", http.StatusBadRequest)
 		return
 	}
 
 	//проверка на корректно полученную дату
 	if checkDate(&task) != nil {
-		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprint(w, `{"error":"получена некорректная дата"}`)
+		jsonErrorResponse(w, "получена некорректная дата", http.StatusBadRequest)
 		return
 	}
 
-	//получаем илентификатор последней добавленной записи
+	//получаем идентификатор последней добавленной записи
 	id, err := db.AddTask(&task)
 	if err != nil {
-		w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-		w.WriteHeader(http.StatusBadRequest)
-		fmt.Fprint(w, `{"error":"не удалось получить идентификатор последней добавленной записи"}`)
+		jsonErrorResponse(w, "не удалось получить идентификатор последней добавленной записи", http.StatusBadGateway)
 		return
 	}
 
 	writeJson(w, map[string]int64{"id": id})
 
-}
-
-// фукнция сериализации данных из обычного формата в json
-func writeJson(w http.ResponseWriter, data any) {
-	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
-	w.WriteHeader(http.StatusOK)
-	dataInBytes, err := json.Marshal(data)
-	if err != nil {
-		http.Error(w, "invalid", http.StatusInternalServerError)
-		return
-	}
-
-	w.Write(dataInBytes)
 }
 
 // функция проверки корректности даты
