@@ -15,6 +15,8 @@ func main() {
 	//запуск бд
 	db.Init("scheduler.db")
 
+	defer db.Close()
+
 	//регистрация фронтенда
 	webDir := "./web"
 	http.Handle("/", http.FileServer(http.Dir(webDir)))

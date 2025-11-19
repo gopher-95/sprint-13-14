@@ -21,16 +21,12 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		addTaskHandler(w, r)
 	case http.MethodGet:
-		if r.URL.Query().Get("id") == "" {
-			jsonErrorResponse(w, "не указан id", http.StatusBadRequest)
-			return
-		} else {
-			tasksIdHandler(w, r)
-		}
+		tasksIdHandler(w, r)
 	case http.MethodPut:
 		updateHandler(w, r)
 	case http.MethodDelete:
 		deleteHandler(w, r)
+	default:
+		jsonErrorResponse(w, "метод недоступен", http.StatusMethodNotAllowed)
 	}
-
 }

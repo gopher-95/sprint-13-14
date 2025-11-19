@@ -62,7 +62,7 @@ func TestDelTask(t *testing.T) {
 	})
 	ret, err := postJSON("api/task?id="+id, nil, http.MethodDelete)
 	assert.NoError(t, err)
-	assert.NotEmpty(t, ret)
+	assert.Empty(t, ret)
 
 	notFoundTask(t, id)
 

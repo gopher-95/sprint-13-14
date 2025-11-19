@@ -11,7 +11,7 @@ import (
 var db *sql.DB
 
 const schema string = `
-CREATE TABLE scheduler (
+CREATE TABLE IF NOT EXISTS scheduler (
 	id INTEGER PRIMARY KEY AUTOINCREMENT,
 	date CHAR(8) NOT NULL DEFAULT "",
 	title VARCHAR(256) NOT NULL DEFAULT "",
@@ -46,4 +46,13 @@ func Init(dbFile string) error {
 
 	return nil
 
+}
+
+// функция закрытия бд
+func Close() error {
+	if db != nil {
+		return db.Close()
+	}
+
+	return nil
 }

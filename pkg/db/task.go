@@ -115,13 +115,21 @@ func UpdateTask(task *Task) error {
 func DeleteTask(id string) error {
 	query := `DELETE FROM scheduler WHERE id = :id`
 
-	_, err := db.Exec(query, sql.Named("id", id))
+	res, err := db.Exec(query, sql.Named("id", id))
 	if err != nil {
-		return errors.New("произошла ошибка при удалении данных")
+		return err
+	}
+
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return fmt.Errorf("задача для удаления не найдена")
 	}
 
 	return nil
-
 }
 
 func UpdateDate(next string, id string) error {

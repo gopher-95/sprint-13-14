@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -23,5 +24,8 @@ func writeJson(w http.ResponseWriter, data any) {
 func jsonErrorResponse(w http.ResponseWriter, message string, statusCode int) {
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
 	w.WriteHeader(statusCode)
-	fmt.Fprintf(w, `{"error":"%s"}`, message)
+	_, err := fmt.Fprintf(w, `{"error":"%s"}`, message)
+	if err != nil {
+		log.Println("ошибка работы функции jsonErrorResponse")
+	}
 }

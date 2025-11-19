@@ -34,6 +34,11 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 func tasksIdHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 
+	if r.URL.Query().Get("id") == "" {
+		jsonErrorResponse(w, "не указан id", http.StatusBadRequest)
+		return
+	}
+
 	task, err := db.GetTask(id)
 	if err != nil {
 		jsonErrorResponse(w, "задача не найдена", http.StatusBadRequest)
@@ -126,12 +131,17 @@ func doneHandler(w http.ResponseWriter, r *http.Request) {
 func deleteHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 
+	if id == "" {
+		jsonErrorResponse(w, "не указан id", http.StatusBadRequest)
+		return
+	}
+
 	err := db.DeleteTask(id)
 	if err != nil {
 		jsonErrorResponse(w, "не удалось удалить задачу", http.StatusBadGateway)
 		return
 	}
 
-	writeJson(w, map[string]string{"result": "ok"})
+	writeJson(w, struct{}{})
 
 }

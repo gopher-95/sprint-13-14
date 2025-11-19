@@ -83,6 +83,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 }
 
 func nextDayHandler(w http.ResponseWriter, r *http.Request) {
+	//проверка метода
+	if r.Method != http.MethodGet {
+		jsonErrorResponse(w, "неправильный метод", http.StatusBadRequest)
+		return
+	}
 	//получили значение параметра now
 	now := r.FormValue("now")
 
